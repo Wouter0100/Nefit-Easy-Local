@@ -5,10 +5,11 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.const import CONF_PASSWORD, CONF_PORT
+from homeassistant.core import callback
 
-from .const import CONF_ACCESS_KEY, CONF_SERIAL, DEFAULT_PORT, DOMAIN
+from .const import CONF_ACCESS_KEY, CONF_SERIAL, CONF_SYNC_CLOCK, DEFAULT_PORT, DOMAIN
 
 SCHEMA = vol.Schema(
     {
@@ -22,6 +23,11 @@ SCHEMA = vol.Schema(
 
 class NefitConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        return NefitOptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
@@ -45,3 +51,17 @@ class NefitConfigFlow(ConfigFlow, domain=DOMAIN):
             data_schema=self.add_suggested_values_to_schema(SCHEMA, user_input or {}),
             errors=errors,
         )
+
+
+class NefitOptionsFlow(OptionsFlow):
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+        schema = vol.Schema(
+            {
+                vol.Required(
+                    CONF_SYNC_CLOCK, default=self.config_entry.options.get(CONF_SYNC_CLOCK, True)
+                ): bool
+            }
+        )
+        return self.async_show_form(step_id="init", data_schema=schema)

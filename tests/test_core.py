@@ -209,5 +209,20 @@ class CoreTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.states, [True, True])
 
 
+class ClockTest(unittest.TestCase):
+    def test_format_is_plain_local_time(self):
+        import datetime
+
+        self.assertEqual(api.format_clock(datetime.datetime(2026, 1, 31, 7, 5, 9)), "2026-01-31T07:05:09")
+
+    def test_parse_reported_value(self):
+        import datetime
+
+        self.assertEqual(
+            api.parse_clock("2026-01-31T07:05:09+00:00 Sa"), datetime.datetime(2026, 1, 31, 7, 5, 9)
+        )
+        self.assertIsNone(api.parse_clock(""))
+
+
 if __name__ == "__main__":
     unittest.main()

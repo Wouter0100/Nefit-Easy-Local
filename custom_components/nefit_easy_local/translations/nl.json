@@ -1,0 +1,120 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nefit Easy",
+        "description": "De integratie luistert op de TCP-poort hieronder naar de thermostaat. Laat na deze stap de DNS-naam wa2-mz36-qrmzh6.bosch.de naar deze Home Assistant-host wijzen. De thermostaat maakt dan binnen enkele minuten zelf verbinding.",
+        "data": {
+          "serial": "Serienummer",
+          "access_key": "Toegangscode",
+          "password": "Wachtwoord",
+          "port": "TCP-poort"
+        },
+        "data_description": {
+          "serial": "Staat op de achterkant van de thermostaat en in de handleiding.",
+          "access_key": "Staat op de achterkant van de thermostaat en in de handleiding, 16 tekens.",
+          "password": "Het wachtwoord dat je in de Nefit Easy-app hebt gekozen.",
+          "port": "De thermostaat verbindt altijd met poort 5222. Wijzig dit alleen als je die poort doorstuurt."
+        }
+      }
+    },
+    "error": {
+      "invalid_serial": "Het serienummer bestaat alleen uit cijfers.",
+      "invalid_access_key": "De toegangscode heeft 16 tekens."
+    },
+    "abort": {
+      "already_configured": "Deze thermostaat is al ingesteld."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "sync_clock": "Houd de klok van de thermostaat gelijk"
+        },
+        "data_description": {
+          "sync_clock": "De thermostaat kan lokaal de tijd niet bij Bosch ophalen. Home Assistant zet de klok gelijk als die afwijkt."
+        }
+      }
+    }
+  },
+  "entity": {
+    "climate": {
+      "thermostat": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "manual": "Handmatig",
+              "clock": "Klokprogramma"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "room_temperature": {
+        "name": "Kamertemperatuur"
+      },
+      "target_temperature": {
+        "name": "Ingestelde temperatuur"
+      },
+      "supply_temperature": {
+        "name": "Aanvoertemperatuur"
+      },
+      "outdoor_temperature": {
+        "name": "Buitentemperatuur"
+      },
+      "system_pressure": {
+        "name": "Waterdruk"
+      },
+      "burner_power": {
+        "name": "Brandervermogen"
+      },
+      "energy_year_total": {
+        "name": "Energie dit jaar"
+      },
+      "boiler_state": {
+        "name": "Ketelstatus",
+        "state": {
+          "heating": "Verwarmen",
+          "hot_water": "Warm water",
+          "idle": "Uit"
+        }
+      },
+      "display_code": {
+        "name": "Displaycode"
+      },
+      "cause_code": {
+        "name": "Oorzaakcode"
+      }
+    },
+    "switch": {
+      "holiday_mode": {
+        "name": "Vakantiemodus"
+      },
+      "fireplace_mode": {
+        "name": "Haardfunctie"
+      },
+      "shower_timer": {
+        "name": "Douchetimer"
+      },
+      "preheating": {
+        "name": "Voorverwarmen"
+      },
+      "lock_ui": {
+        "name": "Knoppen thermostaat vergrendelen"
+      },
+      "hot_water": {
+        "name": "Warm water"
+      }
+    },
+    "number": {
+      "temperature_adjustment": {
+        "name": "Temperatuurcorrectie"
+      },
+      "shower_timer_duration": {
+        "name": "Duur douchetimer"
+      }
+    }
+  }
+}

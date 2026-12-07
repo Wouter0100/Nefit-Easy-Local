@@ -11,11 +11,9 @@ from homeassistant.components.climate import (
 )
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import NefitConfigEntry
-from .api import NefitError
 from .const import (
     URI_MANUAL_SETPOINT,
     URI_OVERRIDE_STATUS,
@@ -25,10 +23,8 @@ from .const import (
 from .coordinator import NefitCoordinator
 from .entity import NefitEntity
 
-PRESET_MANUAL = "Manual"
-PRESET_CLOCK = "Clock"
-# uiStatus field UMD -> preset
-USER_MODES = {"manual": PRESET_MANUAL, "clock": PRESET_CLOCK}
+PRESET_MANUAL = "manual"
+PRESET_CLOCK = "clock"
 
 # Home Assistant renamed the climate temperature properties to native_* and
 # warns about the old names. Older releases know only the old names.
@@ -53,6 +49,7 @@ class NefitClimate(NefitEntity, ClimateEntity):
     locals()[f"_attr_{_NATIVE}temperature_unit"] = UnitOfTemperature.CELSIUS
     _attr_hvac_modes = [HVACMode.HEAT]
     _attr_hvac_mode = HVACMode.HEAT
+    # The preset values are the values of the uiStatus field UMD.
     _attr_preset_modes = [PRESET_MANUAL, PRESET_CLOCK]
     _attr_supported_features = (
         ClimateEntityFeature.TARGET_TEMPERATURE | ClimateEntityFeature.PRESET_MODE
@@ -62,11 +59,7 @@ class NefitClimate(NefitEntity, ClimateEntity):
     _attr_max_temp = 30.0
 
     def __init__(self, coordinator: NefitCoordinator) -> None:
-        super().__init__(coordinator, "climate")
-
-    @property
-    def available(self) -> bool:
-        return super().available and bool(self.coordinator.status)
+        super().__init__(coordinator, "thermostat")
 
     def _current_temperature(self) -> float | None:
         return _float(self.coordinator.status.get("IHT"))
@@ -79,21 +72,13 @@ class NefitClimate(NefitEntity, ClimateEntity):
 
     @property
     def preset_mode(self) -> str | None:
-        return USER_MODES.get(self.coordinator.status.get("UMD", ""))
+        mode = self.coordinator.status.get("UMD")
+        return mode if mode in self._attr_preset_modes else None
 
     @property
     def hvac_action(self) -> HVACAction | None:
         # BAI is the boiler indicator: CH = central heating, HW = hot water, No = idle.
         return HVACAction.HEATING if self.coordinator.status.get("BAI") == "CH" else HVACAction.IDLE
-
-    async def _put(self, *writes: tuple[str, Any]) -> None:
-        try:
-            for uri, value in writes:
-                await self.coordinator.gateway.put(uri, value)
-        except NefitError as err:
-            raise HomeAssistantError(str(err)) from err
-        # async_request_refresh is debounced and would show the old value for seconds.
-        await self.coordinator.async_refresh()
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
         temperature = float(kwargs[ATTR_TEMPERATURE])
@@ -101,11 +86,10 @@ class NefitClimate(NefitEntity, ClimateEntity):
         if self.preset_mode == PRESET_CLOCK:
             # In clock mode the setpoint is a temporary override of the program.
             writes += [(URI_OVERRIDE_STATUS, "on"), (URI_OVERRIDE_TEMPERATURE, temperature)]
-        await self._put(*writes)
+        await self._write(*writes)
 
     async def async_set_preset_mode(self, preset_mode: str) -> None:
-        mode = next(k for k, v in USER_MODES.items() if v == preset_mode)
-        await self._put((URI_USER_MODE, mode))
+        await self._write((URI_USER_MODE, preset_mode))
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Heat is the only mode; nothing to do."""

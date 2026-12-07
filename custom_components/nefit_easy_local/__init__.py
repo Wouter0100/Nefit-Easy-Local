@@ -13,7 +13,7 @@ from .const import CONF_ACCESS_KEY, CONF_SERIAL, DOMAIN
 from .coordinator import NefitCoordinator
 from .xmpp import Router
 
-PLATFORMS = [Platform.CLIMATE, Platform.SENSOR]
+PLATFORMS = [Platform.CLIMATE, Platform.NUMBER, Platform.SENSOR, Platform.SWITCH]
 
 
 @dataclass
@@ -43,8 +43,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: NefitConfigEntry) -> boo
     )
     coordinator = NefitCoordinator(hass, entry, gateway)
     entry.runtime_data = NefitData(gateway, coordinator)
+    entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
+
+
+async def _async_options_updated(hass: HomeAssistant, entry: NefitConfigEntry) -> None:
+    coordinator = entry.runtime_data.coordinator
+    if coordinator.gateway.connected:
+        await coordinator.async_request_refresh()
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: NefitConfigEntry) -> bool:

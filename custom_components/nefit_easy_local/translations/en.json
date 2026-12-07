@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Nefit Easy",
-        "description": "The integration listens for the thermostat on the TCP port below. Point the DNS name wa2-mz36-qrmzh6.bosch.de at this Home Assistant host, then restart the thermostat.",
+        "description": "The integration listens for the thermostat on the TCP port below. After this step, point the DNS name wa2-mz36-qrmzh6.bosch.de at this Home Assistant host. The thermostat then connects by itself within some minutes.",
         "data": {
           "serial": "Serial number",
           "access_key": "Access code",
@@ -11,10 +11,10 @@
           "port": "TCP port"
         },
         "data_description": {
-          "serial": "Serienummer on the back of the thermostat.",
-          "access_key": "Toegangscode on the back of the thermostat, 16 characters.",
+          "serial": "Printed on the back of the thermostat and in the manual.",
+          "access_key": "Printed on the back of the thermostat and in the manual, 16 characters.",
           "password": "The password you chose in the Nefit Easy app.",
-          "port": "The thermostat always connects to port 5222."
+          "port": "The thermostat always connects to port 5222. Change this only if you forward that port."
         }
       }
     },
@@ -26,16 +26,94 @@
       "already_configured": "This thermostat is already configured."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "sync_clock": "Keep the thermostat clock correct"
+        },
+        "data_description": {
+          "sync_clock": "The thermostat cannot get the time from Bosch when it is local. Home Assistant sets the clock when it is wrong."
+        }
+      }
+    }
+  },
   "entity": {
+    "climate": {
+      "thermostat": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "manual": "Manual",
+              "clock": "Clock program"
+            }
+          }
+        }
+      }
+    },
     "sensor": {
-      "room_temperature": { "name": "Room temperature" },
-      "target_temperature": { "name": "Target temperature" },
-      "supply_temperature": { "name": "Supply temperature" },
-      "outdoor_temperature": { "name": "Outdoor temperature" },
-      "system_pressure": { "name": "System pressure" },
+      "room_temperature": {
+        "name": "Room temperature"
+      },
+      "target_temperature": {
+        "name": "Target temperature"
+      },
+      "supply_temperature": {
+        "name": "Supply temperature"
+      },
+      "outdoor_temperature": {
+        "name": "Outdoor temperature"
+      },
+      "system_pressure": {
+        "name": "System pressure"
+      },
+      "burner_power": {
+        "name": "Burner power"
+      },
+      "energy_year_total": {
+        "name": "Energy this year"
+      },
       "boiler_state": {
         "name": "Boiler state",
-        "state": { "heating": "Heating", "hot_water": "Hot water", "idle": "Idle" }
+        "state": {
+          "heating": "Heating",
+          "hot_water": "Hot water",
+          "idle": "Idle"
+        }
+      },
+      "display_code": {
+        "name": "Display code"
+      },
+      "cause_code": {
+        "name": "Cause code"
+      }
+    },
+    "switch": {
+      "holiday_mode": {
+        "name": "Holiday mode"
+      },
+      "fireplace_mode": {
+        "name": "Fireplace mode"
+      },
+      "shower_timer": {
+        "name": "Shower timer"
+      },
+      "preheating": {
+        "name": "Preheating"
+      },
+      "lock_ui": {
+        "name": "Lock thermostat buttons"
+      },
+      "hot_water": {
+        "name": "Hot water"
+      }
+    },
+    "number": {
+      "temperature_adjustment": {
+        "name": "Temperature adjustment"
+      },
+      "shower_timer_duration": {
+        "name": "Shower timer duration"
       }
     }
   }

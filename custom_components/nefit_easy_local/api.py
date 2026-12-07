@@ -10,6 +10,7 @@ import hashlib
 import json
 import logging
 from collections.abc import Callable
+from datetime import datetime
 from typing import Any
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
@@ -23,6 +24,23 @@ REQUEST_TIMEOUT = 8
 ATTEMPTS = 3
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def format_clock(local: datetime) -> str:
+    """Format local wall-clock time for a write to /gateway/time/current.
+
+    The thermostat accepts only this form. It rejects a UTC offset or a
+    weekday, although it reports both when the resource is read.
+    """
+    return f"{local:%Y-%m-%dT%H:%M:%S}"
+
+
+def parse_clock(value: str) -> datetime | None:
+    """Return the wall-clock time from a value such as 2026-01-31T12:00:00+00:00 Sa."""
+    try:
+        return datetime.strptime(value[:19], "%Y-%m-%dT%H:%M:%S")
+    except (TypeError, ValueError):
+        return None
 
 
 class NefitError(Exception):

@@ -1,7 +1,6 @@
 """Sensors of the Nefit Easy thermostat."""
 from __future__ import annotations
 
-from collections.abc import Callable
 from dataclasses import dataclass
 
 from homeassistant.components.sensor import (
@@ -10,74 +9,97 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import UnitOfPressure, UnitOfTemperature
+from homeassistant.const import (
+    PERCENTAGE,
+    EntityCategory,
+    UnitOfEnergy,
+    UnitOfPressure,
+    UnitOfTemperature,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import NefitConfigEntry
-from .const import URI_OUTDOOR_TEMPERATURE, URI_PRESSURE, URI_SUPPLY_TEMPERATURE
+from .const import (
+    URI_CAUSE_CODE,
+    URI_DISPLAY_CODE,
+    URI_OUTDOOR_TEMPERATURE,
+    URI_POWER,
+    URI_PRESSURE,
+    URI_SUPPLY_TEMPERATURE,
+    URI_YEAR_TOTAL,
+)
 from .coordinator import NefitCoordinator
 from .entity import NefitEntity
 
+# uiStatus field BAI -> state
 BOILER_STATES = {"CH": "heating", "HW": "hot_water", "No": "idle"}
-
-
-def _status(field: str) -> Callable[[NefitCoordinator], float | None]:
-    def read(coordinator: NefitCoordinator) -> float | None:
-        try:
-            return float(coordinator.status[field])
-        except (KeyError, ValueError):
-            return None
-
-    return read
-
-
-def _resource(uri: str) -> Callable[[NefitCoordinator], float | None]:
-    def read(coordinator: NefitCoordinator) -> float | None:
-        obj = (coordinator.data or {}).get(uri) or {}
-        # A sensor that the thermostat cannot read reports status "error".
-        if obj.get("status", "ok") != "ok" or not isinstance(obj.get("value"), (int, float)):
-            return None
-        return float(obj["value"])
-
-    return read
 
 
 @dataclass(frozen=True, kw_only=True)
 class NefitSensorDescription(SensorEntityDescription):
-    value_fn: Callable[[NefitCoordinator], float | str | None]
+    """Reads either a field of uiStatus or the value of a resource."""
+
+    status_field: str | None = None
+    uri: str | None = None
+    numeric: bool = True
 
 
-def _temperature(key: str, value_fn: Callable) -> NefitSensorDescription:
+def _temperature(key: str, **kwargs) -> NefitSensorDescription:
     return NefitSensorDescription(
         key=key,
-        translation_key=key,
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        value_fn=value_fn,
+        **kwargs,
     )
 
 
 SENSORS = (
-    _temperature("room_temperature", _status("IHT")),
-    _temperature("target_temperature", _status("TSP")),
-    _temperature("supply_temperature", _resource(URI_SUPPLY_TEMPERATURE)),
-    _temperature("outdoor_temperature", _resource(URI_OUTDOOR_TEMPERATURE)),
+    _temperature("room_temperature", status_field="IHT"),
+    _temperature("target_temperature", status_field="TSP"),
+    _temperature("supply_temperature", uri=URI_SUPPLY_TEMPERATURE),
+    _temperature("outdoor_temperature", uri=URI_OUTDOOR_TEMPERATURE),
     NefitSensorDescription(
         key="system_pressure",
-        translation_key="system_pressure",
         device_class=SensorDeviceClass.PRESSURE,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfPressure.BAR,
-        value_fn=_resource(URI_PRESSURE),
+        uri=URI_PRESSURE,
+    ),
+    NefitSensorDescription(
+        key="burner_power",
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=PERCENTAGE,
+        uri=URI_POWER,
+    ),
+    NefitSensorDescription(
+        key="energy_year_total",
+        device_class=SensorDeviceClass.ENERGY,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        uri=URI_YEAR_TOTAL,
     ),
     NefitSensorDescription(
         key="boiler_state",
-        translation_key="boiler_state",
         device_class=SensorDeviceClass.ENUM,
         options=list(BOILER_STATES.values()),
-        value_fn=lambda c: BOILER_STATES.get(c.status.get("BAI", "")),
+        status_field="BAI",
+        numeric=False,
+    ),
+    NefitSensorDescription(
+        key="display_code",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        uri=URI_DISPLAY_CODE,
+        numeric=False,
+    ),
+    NefitSensorDescription(
+        key="cause_code",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        uri=URI_CAUSE_CODE,
+        numeric=False,
     ),
 )
 
@@ -95,7 +117,23 @@ class NefitSensor(NefitEntity, SensorEntity):
     def __init__(self, coordinator: NefitCoordinator, description: NefitSensorDescription) -> None:
         super().__init__(coordinator, description.key)
         self.entity_description = description
+        if description.uri:
+            self.uris = (description.uri,)
 
     @property
     def native_value(self) -> float | str | None:
-        return self.entity_description.value_fn(self.coordinator)
+        description = self.entity_description
+        if description.status_field:
+            raw = self.coordinator.status.get(description.status_field)
+        else:
+            raw = self.coordinator.value(description.uri)
+        if raw is None:
+            return None
+        if description.key == "boiler_state":
+            return BOILER_STATES.get(raw)
+        if not description.numeric:
+            return str(raw).removesuffix(".0")
+        try:
+            return float(raw)
+        except (TypeError, ValueError):
+            return None

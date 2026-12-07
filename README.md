@@ -1,64 +1,153 @@
 # Nefit Easy Local
 
-A Home Assistant custom integration that controls a Nefit Easy thermostat on the local network.
-The integration does not use the Bosch cloud.
+A Home Assistant integration that controls a Nefit Easy thermostat on your local network, without the Bosch cloud.
+
+The thermostat connects to Home Assistant instead of to the Bosch servers.
+Home Assistant reads the status and changes the settings directly.
+Your heating control then continues to work when the internet connection or the Bosch service is down.
+
+> [!NOTE]
+> This project is not affiliated with Nefit or Bosch.
+> It was tested with one Nefit Easy with firmware 02.22.00.
+> Other Bosch thermostats that use the same protocol (Worcester Wave, Junkers Control CT100, Buderus Logamatic TC100) possibly work, but they were not tested.
+
+## Features
+
+- **Climate:** room temperature, target temperature, heating state, and the presets `manual` and `clock`.
+- **Sensors:** room, target, supply and outdoor temperature, system pressure, burner power, energy use this year, boiler state.
+  Display code and cause code are available as disabled diagnostic sensors.
+- **Switches:** hot water, holiday mode, fireplace mode, shower timer, preheating, lock of the thermostat buttons.
+- **Numbers:** shower timer duration, temperature adjustment.
+- **Clock:** Home Assistant keeps the clock of the thermostat correct.
+- Setup in the user interface. English and Dutch translations. Diagnostics download with the credentials removed.
 
 ## How it works
 
-The thermostat has no open ports. It opens one XMPP session to `wa2-mz36-qrmzh6.bosch.de` on TCP port 5222.
-The session has no TLS, and the thermostat does not verify the server.
+The thermostat has no local API and no open ports.
+It opens one XMPP session to `wa2-mz36-qrmzh6.bosch.de` on TCP port 5222.
+This session has no TLS, and the thermostat does not verify the server.
 
-This integration contains a small XMPP server. A local DNS record sends the thermostat to Home Assistant.
-The integration then sends requests to the thermostat and reads the encrypted answers.
+This integration contains a small XMPP server.
+A DNS record on your network sends the thermostat to Home Assistant.
+The integration then sends requests to the thermostat and decrypts the answers with your access code and password.
+
+```
+Thermostat --XMPP, port 5222--> Home Assistant (this integration)
+     ^                                   |
+     +---- DNS: wa2-mz36-qrmzh6.bosch.de = IP address of Home Assistant
+```
 
 ## Requirements
 
-- Home Assistant with host networking (Home Assistant OS, Supervised, or a container with `--network host`).
-- TCP port 5222 on the Home Assistant host must be free.
+- A recent Home Assistant release. The integration was tested with 2026.12. Older releases were not tested.
+- Home Assistant must be reachable on TCP port 5222.
+  Home Assistant OS and Supervised use host networking, so no action is necessary.
+  For a container installation, use `--network host` or publish port 5222.
 - A DNS server on your network where you can add a record for one host name.
-- The serial number and the access code from the back of the thermostat, and your Nefit Easy app password.
-
-Tested with Home Assistant 2026.12.1 and thermostat firmware 02.22.00.
+  Examples are AdGuard Home, Pi-hole, and most routers.
+- The serial number and the access code of the thermostat.
+  They are on the back of the thermostat and in the manual.
+- The password that you chose in the Nefit Easy app.
 
 ## Installation
 
-1. Copy the directory `custom_components/nefit_easy_local` to the `custom_components` directory of Home Assistant.
-   As an alternative, add this repository to HACS as a custom repository of the type Integration.
+### HACS
+
+1. Open HACS and select **Custom repositories** in the menu.
+2. Add `https://github.com/Wouter0100/Nefit-Easy-Local` with the type **Integration**.
+3. Install **Nefit Easy Local**.
+4. Restart Home Assistant.
+
+### Manual
+
+1. Copy the directory `custom_components/nefit_easy_local` to the `custom_components` directory of your Home Assistant configuration.
 2. Restart Home Assistant.
-3. Go to **Settings > Devices & services > Add integration** and select **Nefit Easy Local**.
-4. Enter the serial number, the access code, the password and the port.
-5. Remove or disable other integrations that connect to the same thermostat through Bosch.
+
+## Configuration
+
+1. Go to **Settings > Devices & services > Add integration** and select **Nefit Easy Local**.
+2. Enter the serial number, the access code and the password. Keep port 5222.
+3. Disable other integrations that connect to the same thermostat through Bosch.
    They cannot connect after the next step.
-6. Add a DNS record on your local DNS server: `wa2-mz36-qrmzh6.bosch.de` -> the IP address of Home Assistant.
-7. Restart the thermostat, or wait until it connects again.
+4. Add a DNS record on your local DNS server.
+   The name is `wa2-mz36-qrmzh6.bosch.de`. The value is the IP address of Home Assistant.
+5. Wait some minutes, or remove the thermostat from its wall plate for a moment to restart it.
 
 The entities become available when the thermostat connects.
+After a network change, the thermostat can need up to 5 minutes before it connects.
 
-## Entities
+To go back to the Bosch cloud, remove the DNS record and restart the thermostat.
 
-- Climate: room temperature, target temperature, presets `Manual` and `Clock`, heating state.
-- Sensors: room temperature, target temperature, supply temperature, outdoor temperature, system pressure, boiler state.
+### Options
+
+| Option | Default | Description |
+| --- | --- | --- |
+| Keep the thermostat clock correct | On | Sets the clock when it differs more than 90 seconds from Home Assistant. |
 
 ## Limits
 
-- The Nefit Easy app does not work while the DNS record is active.
-- The thermostat gets its time, the outdoor temperature and alarm data from Bosch services.
-  This integration cannot answer those requests, because their encryption key is not known.
-  The thermostat keeps its clock when it connects again, but not after a power cycle.
-  After a power cycle the clock shows the year 2000, and a clock program uses the wrong time.
-  To set the clock, remove the DNS record, restart the thermostat, and add the record again.
-- The outdoor temperature sensor has no value when the thermostat has no weather data.
-- The preset change (`Manual`/`Clock`) is not tested on a real thermostat.
+- **The Nefit Easy app does not work** while the DNS record is active. The app needs the Bosch cloud.
+- **The outdoor temperature is not updated.**
+  The thermostat gets it from a Bosch weather service, and the encryption key of that service is not known.
+  The resource is read-only, so Home Assistant cannot supply a value.
+  The sensor shows the last value that the thermostat received.
+  This has an effect on the heating only if you use weather-dependent control.
+- **Firmware updates** do not arrive while the thermostat is local.
+- The thermostat does not use TLS. This is a property of the device and cannot be changed.
+- Not all switches and numbers were tested on a real thermostat. Their resources come from other open-source clients.
 
 ## Security
 
-- The integration accepts a session only from a thermostat with a configured serial number.
-  It cannot verify the thermostat, because the password of the thermostat is not known.
-- Message bodies are encrypted with a key from the access code and the password.
-  A device without these two values cannot read data or change settings.
-- Make sure that port 5222 is reachable only from your local network.
+- The integration accepts a session only for a serial number that you configured.
+  It cannot verify the identity of the thermostat, because the password of the thermostat itself is not known.
+- Requests and answers are encrypted with a key that is derived from the access code and the password.
+  A device without these values cannot read your data or change your settings.
+- Do not make port 5222 reachable from the internet.
+
+## Troubleshooting
+
+- **The entities stay unavailable.**
+  Make sure that the DNS record is active for the thermostat.
+  The thermostat must use the DNS server that has the record.
+  Then restart the thermostat.
+- **"Cannot listen on TCP port 5222".**
+  A different program uses the port. Stop that program, or forward a different port to 5222.
+- **"Cannot decrypt the response".**
+  The access code or the password is incorrect. Remove the integration and add it again.
+
+For more data, enable debug logging:
+
+```yaml
+logger:
+  logs:
+    custom_components.nefit_easy_local: debug
+```
 
 ## Development
 
-Run the tests with `python3 -m unittest discover -s tests`.
-The tests use a simulated thermostat and do not need Home Assistant.
+The protocol core (`xmpp.py` and `api.py`) has no Home Assistant imports.
+The tests use a simulated thermostat:
+
+```
+pip install cryptography
+python3 -m unittest discover -s tests
+```
+
+Protocol notes that are not in other open-source clients:
+
+- A `PUT` request must have raw CR LF line ends.
+  The Bosch server converts the `&#13;` form that clients send. The thermostat rejects that form with status 400.
+- The thermostat is ready for requests only after it sends its presence stanza.
+  An earlier request makes it stall and connect again.
+- `/gateway/time/current` accepts a write only in the form `YYYY-MM-DDTHH:MM:SS`.
+
+## Credits
+
+The message format and the key derivation come from the work of others:
+[bosch-xmpp](https://github.com/robertklep/bosch-xmpp) by Robert Klep,
+[ha-nefiteasy](https://github.com/ksya/ha-nefiteasy) and
+[nefit_easy_protocol](https://github.com/marcelrv/nefit_easy_protocol).
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

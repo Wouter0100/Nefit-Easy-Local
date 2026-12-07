@@ -1,10 +1,14 @@
 {
   "domain": "nefit_easy_local",
   "name": "Nefit Easy Local",
-  "codeowners": [],
+  "codeowners": [
+    "@Wouter0100"
+  ],
   "config_flow": true,
+  "documentation": "https://github.com/Wouter0100/Nefit-Easy-Local",
   "integration_type": "device",
   "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/Wouter0100/Nefit-Easy-Local/issues",
   "requirements": [],
   "version": "0.1.0"
 }
