@@ -1,0 +1,42 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nefit Easy",
+        "description": "The integration listens for the thermostat on the TCP port below. Point the DNS name wa2-mz36-qrmzh6.bosch.de at this Home Assistant host, then restart the thermostat.",
+        "data": {
+          "serial": "Serial number",
+          "access_key": "Access code",
+          "password": "Password",
+          "port": "TCP port"
+        },
+        "data_description": {
+          "serial": "Serienummer on the back of the thermostat.",
+          "access_key": "Toegangscode on the back of the thermostat, 16 characters.",
+          "password": "The password you chose in the Nefit Easy app.",
+          "port": "The thermostat always connects to port 5222."
+        }
+      }
+    },
+    "error": {
+      "invalid_serial": "The serial number has digits only.",
+      "invalid_access_key": "The access code has 16 characters."
+    },
+    "abort": {
+      "already_configured": "This thermostat is already configured."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "room_temperature": { "name": "Room temperature" },
+      "target_temperature": { "name": "Target temperature" },
+      "supply_temperature": { "name": "Supply temperature" },
+      "outdoor_temperature": { "name": "Outdoor temperature" },
+      "system_pressure": { "name": "System pressure" },
+      "boiler_state": {
+        "name": "Boiler state",
+        "state": { "heating": "Heating", "hot_water": "Hot water", "idle": "Idle" }
+      }
+    }
+  }
+}
