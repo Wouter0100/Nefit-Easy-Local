@@ -14,7 +14,7 @@ Your heating control then continues to work when the internet connection or the 
 ## Features
 
 - **Climate:** room temperature, target temperature, heating state, and the presets `manual` and `clock`.
-- **Sensors:** room, target, supply and outdoor temperature, system pressure, burner power, energy use this year, boiler state.
+- **Sensors:** room, target, supply and outdoor temperature, system pressure, burner power, energy use this year (kWh) and gas use this year (m³), boiler state.
   Display code, cause code and hot water operation are available as disabled diagnostic sensors.
 - **Switches:** hot water, holiday mode, fireplace mode, shower timer, today as Sunday, tomorrow as Sunday, preheating, weather-dependent control, lock of the thermostat buttons.
 - **Select:** active clock program.

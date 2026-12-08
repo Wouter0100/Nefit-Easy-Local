@@ -15,6 +15,7 @@ from homeassistant.const import (
     UnitOfEnergy,
     UnitOfPressure,
     UnitOfTemperature,
+    UnitOfVolume,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -32,6 +33,11 @@ from .const import (
 )
 from .coordinator import NefitCoordinator
 from .entity import NefitEntity
+
+# The thermostat counts energy. This is the natural gas factor (kWh per m3)
+# that ha-nefiteasy uses, so the values continue those of that integration.
+# The factor is not correct for LPG.
+KWH_PER_M3 = 8.125
 
 # uiStatus field BAI -> state
 BOILER_STATES = {"CH": "heating", "HW": "hot_water", "No": "idle"}
@@ -79,6 +85,13 @@ SENSORS = (
         device_class=SensorDeviceClass.ENERGY,
         state_class=SensorStateClass.TOTAL_INCREASING,
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        uri=URI_YEAR_TOTAL,
+    ),
+    NefitSensorDescription(
+        key="gas_year_total",
+        device_class=SensorDeviceClass.GAS,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        native_unit_of_measurement=UnitOfVolume.CUBIC_METERS,
         uri=URI_YEAR_TOTAL,
     ),
     NefitSensorDescription(
@@ -142,6 +155,9 @@ class NefitSensor(NefitEntity, SensorEntity):
         if not description.numeric:
             return str(raw).removesuffix(".0")
         try:
-            return float(raw)
+            value = float(raw)
         except (TypeError, ValueError):
             return None
+        if description.key == "gas_year_total":
+            return round(value / KWH_PER_M3, 1)
+        return value

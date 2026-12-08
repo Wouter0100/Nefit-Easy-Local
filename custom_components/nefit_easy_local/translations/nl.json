@@ -89,6 +89,9 @@
       },
       "hot_water_operation": {
         "name": "Warmwaterwerking"
+      },
+      "gas_year_total": {
+        "name": "Gas dit jaar"
       }
     },
     "switch": {

@@ -89,6 +89,9 @@
       },
       "hot_water_operation": {
         "name": "Hot water operation"
+      },
+      "gas_year_total": {
+        "name": "Gas this year"
       }
     },
     "switch": {
