@@ -13,7 +13,14 @@ from .const import CONF_ACCESS_KEY, CONF_SERIAL, DOMAIN
 from .coordinator import NefitCoordinator
 from .xmpp import Router
 
-PLATFORMS = [Platform.CLIMATE, Platform.NUMBER, Platform.SENSOR, Platform.SWITCH]
+PLATFORMS = [
+    Platform.BINARY_SENSOR,
+    Platform.CLIMATE,
+    Platform.NUMBER,
+    Platform.SELECT,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
 
 
 @dataclass

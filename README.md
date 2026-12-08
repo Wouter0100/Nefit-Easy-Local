@@ -15,9 +15,11 @@ Your heating control then continues to work when the internet connection or the 
 
 - **Climate:** room temperature, target temperature, heating state, and the presets `manual` and `clock`.
 - **Sensors:** room, target, supply and outdoor temperature, system pressure, burner power, energy use this year, boiler state.
-  Display code and cause code are available as disabled diagnostic sensors.
-- **Switches:** hot water, holiday mode, fireplace mode, shower timer, preheating, lock of the thermostat buttons.
+  Display code, cause code and hot water operation are available as disabled diagnostic sensors.
+- **Switches:** hot water, holiday mode, fireplace mode, shower timer, today as Sunday, tomorrow as Sunday, preheating, weather-dependent control, lock of the thermostat buttons.
+- **Select:** active clock program.
 - **Numbers:** shower timer duration, temperature adjustment.
+- **Problem sensors:** maintenance required, refill needed, system leak, ignition, gas valve.
 - **Clock:** Home Assistant keeps the clock of the thermostat correct.
 - Setup in the user interface. English and Dutch translations. Diagnostics download with the credentials removed.
 
@@ -95,6 +97,7 @@ To go back to the Bosch cloud, remove the DNS record and restart the thermostat.
 - **Firmware updates** do not arrive while the thermostat is local.
 - The thermostat does not use TLS. This is a property of the device and cannot be changed.
 - Not all switches and numbers were tested on a real thermostat. Their resources come from other open-source clients.
+- The presence detection profiles (home entrance detection) are not available.
 
 ## Security
 

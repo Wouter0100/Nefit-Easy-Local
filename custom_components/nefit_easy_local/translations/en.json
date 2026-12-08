@@ -86,6 +86,9 @@
       },
       "cause_code": {
         "name": "Cause code"
+      },
+      "hot_water_operation": {
+        "name": "Hot water operation"
       }
     },
     "switch": {
@@ -106,6 +109,15 @@
       },
       "hot_water": {
         "name": "Hot water"
+      },
+      "today_as_sunday": {
+        "name": "Today as Sunday"
+      },
+      "tomorrow_as_sunday": {
+        "name": "Tomorrow as Sunday"
+      },
+      "weather_dependent": {
+        "name": "Weather-dependent control"
       }
     },
     "number": {
@@ -114,6 +126,32 @@
       },
       "shower_timer_duration": {
         "name": "Shower timer duration"
+      }
+    },
+    "binary_sensor": {
+      "maintenance_required": {
+        "name": "Maintenance required"
+      },
+      "refill_needed": {
+        "name": "Refill needed"
+      },
+      "system_leak": {
+        "name": "System leak"
+      },
+      "ignition_problem": {
+        "name": "Ignition"
+      },
+      "gas_valve_problem": {
+        "name": "Gas valve"
+      }
+    },
+    "select": {
+      "active_program": {
+        "name": "Active program",
+        "state": {
+          "clock_1": "Clock 1",
+          "clock_2": "Clock 2"
+        }
       }
     }
   }

@@ -11,6 +11,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import NefitConfigEntry
 from .const import (
+    URI_CONTROL,
     URI_DHW_CLOCK,
     URI_DHW_MANUAL,
     URI_FIREPLACE,
@@ -18,6 +19,8 @@ from .const import (
     URI_LOCK_UI,
     URI_PREHEATING,
     URI_SHOWER_TIMER,
+    URI_TODAY_AS_SUNDAY,
+    URI_TOMORROW_AS_SUNDAY,
 )
 from .coordinator import NefitCoordinator
 from .entity import NefitEntity
@@ -36,6 +39,15 @@ SWITCHES = (
     NefitSwitchDescription(key="holiday_mode", uri=URI_HOLIDAY_MODE, status_field="HMD"),
     NefitSwitchDescription(key="fireplace_mode", uri=URI_FIREPLACE, status_field="FPA"),
     NefitSwitchDescription(key="shower_timer", uri=URI_SHOWER_TIMER),
+    NefitSwitchDescription(key="today_as_sunday", uri=URI_TODAY_AS_SUNDAY, status_field="DAS"),
+    NefitSwitchDescription(key="tomorrow_as_sunday", uri=URI_TOMORROW_AS_SUNDAY, status_field="TAS"),
+    NefitSwitchDescription(
+        key="weather_dependent",
+        uri=URI_CONTROL,
+        on_value="weather",
+        off_value="room",
+        entity_category=EntityCategory.CONFIG,
+    ),
     NefitSwitchDescription(
         key="preheating",
         uri=URI_PREHEATING,

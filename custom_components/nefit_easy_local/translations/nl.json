@@ -86,6 +86,9 @@
       },
       "cause_code": {
         "name": "Oorzaakcode"
+      },
+      "hot_water_operation": {
+        "name": "Warmwaterwerking"
       }
     },
     "switch": {
@@ -106,6 +109,15 @@
       },
       "hot_water": {
         "name": "Warm water"
+      },
+      "today_as_sunday": {
+        "name": "Vandaag als zondag"
+      },
+      "tomorrow_as_sunday": {
+        "name": "Morgen als zondag"
+      },
+      "weather_dependent": {
+        "name": "Weersafhankelijke regeling"
       }
     },
     "number": {
@@ -114,6 +126,32 @@
       },
       "shower_timer_duration": {
         "name": "Duur douchetimer"
+      }
+    },
+    "binary_sensor": {
+      "maintenance_required": {
+        "name": "Onderhoud nodig"
+      },
+      "refill_needed": {
+        "name": "Bijvullen nodig"
+      },
+      "system_leak": {
+        "name": "Lekkage in systeem"
+      },
+      "ignition_problem": {
+        "name": "Ontsteking"
+      },
+      "gas_valve_problem": {
+        "name": "Gasklep"
+      }
+    },
+    "select": {
+      "active_program": {
+        "name": "Actief programma",
+        "state": {
+          "clock_1": "Klok 1",
+          "clock_2": "Klok 2"
+        }
       }
     }
   }

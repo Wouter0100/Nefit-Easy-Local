@@ -22,6 +22,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from . import NefitConfigEntry
 from .const import (
     URI_CAUSE_CODE,
+    URI_DHW_OPERATION_TYPE,
     URI_DISPLAY_CODE,
     URI_OUTDOOR_TEMPERATURE,
     URI_POWER,
@@ -99,6 +100,13 @@ SENSORS = (
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
         uri=URI_CAUSE_CODE,
+        numeric=False,
+    ),
+    NefitSensorDescription(
+        key="hot_water_operation",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        uri=URI_DHW_OPERATION_TYPE,
         numeric=False,
     ),
 )
